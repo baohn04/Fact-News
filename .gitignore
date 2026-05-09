@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+backend/venv/
+backend/.env
+
+# Node.js
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+frontend/.env
+frontend/.env.local
+
+# Models (Large files)
+backend/models/huggingface-bert/
+backend/models/huggingface-phobert/
+*.bin
+*.pt
+*.pth
+*.h5
+
+# OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

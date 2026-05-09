@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #f1f5f9;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ── Circular Gauge ── */
+.gauge-ring {
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+/* ── Keyword highlight animation ── */
+@keyframes highlightPulse {
+  0%, 100% { background-color: #fee2e2; }
+  50%       { background-color: #fca5a5; }
+}
+
+.keyword-highlight {
+  animation: highlightPulse 2.4s ease-in-out infinite;
+  border-radius: 3px;
+  padding: 1px 2px;
+  color: #991b1b;
+  font-weight: 600;
+  cursor: default;
+}
+
+/* ── Card hover effect ── */
+.result-card {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.result-card:hover {
+  box-shadow: 0 12px 32px -8px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+
+/* ── Loading shimmer ── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+
+/* ── Tab active underline ── */
+.tab-btn {
+  position: relative;
+  transition: color 0.2s;
+}
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0; right: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: #3b82f6;
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+.tab-btn.active::after {
+  transform: scaleX(1);
+}
+
+/* ── Ant Design overrides ── */
+.ant-btn-primary {
+  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.4) !important;
+}
+.ant-btn-primary:hover {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(59,130,246,0.5) !important;
+}

@@ -1,0 +1,14 @@
+# Pyrefly configuration
+
+# Thêm backend/ vào search path để resolve được `app.*` imports
+search_path = ["backend"]
+
+# Site-packages của venv backend
+site_package_path = [
+  "backend/venv/Lib/site-packages"
+]
+
+python_interpreter = "backend/venv/Scripts/python.exe"
+
+# Tắt các lỗi false positive từ file virtual in-memory Pyrefly tự sinh khi hover
+ignore_errors = ["parse-error", "untyped-import"]
