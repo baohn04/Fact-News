@@ -41,6 +41,9 @@ def predict_fake_news(text: str, title: str = "", url: str = "") -> dict:
             "real_probability": result["real_probability"],
             "metadata_extracted": processed["metadata"],
             "model_scores": {"phobert": result},
+            # Text đã được phân tầch từ (VnCoreNLP) — LIME dùng lại để tránh gọi VnCoreNLP 150 lần
+            "processed_title": processed["vi_title"],
+            "processed_text": processed["vi_text"],
         }
 
     # ── Luồng Tiếng Anh ──────────────────────────────────────────────────
@@ -54,4 +57,7 @@ def predict_fake_news(text: str, title: str = "", url: str = "") -> dict:
         "real_probability": result["real_probability"],
         "metadata_extracted": processed["metadata"],
         "model_scores": {"bert": result},
+        # Text đã clean (contractions, mask…) — LIME dùng lại
+        "processed_title": processed["transformer_title"],
+        "processed_text": processed["transformer_text"],
     }

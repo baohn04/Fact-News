@@ -107,7 +107,7 @@ export default function InputSection({ onAnalyze, loading }: InputSectionProps) 
                 rows={7}
                 className="!rounded-xl !text-sm !text-slate-700 !border-slate-200 !resize-none hover:!border-blue-400 focus:!border-blue-500"
                 showCount
-                maxLength={5000}
+                maxLength={3000}
               />
             </div>
           </div>
@@ -122,9 +122,6 @@ export default function InputSection({ onAnalyze, loading }: InputSectionProps) 
               size="large"
               className="!rounded-xl !border-slate-200 hover:!border-blue-400"
             />
-            <p className="text-xs text-slate-400 mt-2 ml-1">
-              Hỗ trợ: VnExpress, Tuổi Trẻ, Dân Trí, Thanh Niên và nhiều nguồn khác
-            </p>
           </div>
         )}
       </div>
@@ -140,7 +137,7 @@ export default function InputSection({ onAnalyze, loading }: InputSectionProps) 
           onClick={handleAnalyze}
           className="!rounded-xl !px-7 !font-semibold !text-sm transition-all duration-200"
         >
-          {loading ? 'Đang phân tích...' : 'Phân Tích Ngay'}
+          {loading ? 'Đang phân tích...' : 'Phân Tích'}
         </Button>
       </div>
     </div>

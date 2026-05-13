@@ -1,50 +1,47 @@
-import { Tag, Progress, Tooltip } from 'antd'
+import { Tag, Progress, Tooltip, Alert } from 'antd'
 import {
   RobotOutlined,
   GlobalOutlined,
   ExclamationCircleOutlined,
   InfoCircleOutlined,
-  WarningOutlined,
 } from '@ant-design/icons'
 import CircularGauge from './CircularGauge'
 import type { AnalyzeResponse } from '../hooks/useAnalyzeNews'
 
-// ── Dummy data ──────────────────────────────────────────────────
-
-const SUSPICIOUS_KEYWORDS = ['thần y', 'chữa bách bệnh', 'chữa khỏi hoàn toàn', 'trị ung thư']
-
-const LIME_SCORES = [
-  { keyword: 'thần y', score: 0.94 },
-  { keyword: 'chữa bách bệnh', score: 0.88 },
-  { keyword: 'chữa khỏi hoàn toàn', score: 0.76 },
-  { keyword: 'trị ung thư', score: 0.71 },
-]
-
 
 // ── Helper: highlight keywords in text ──────────────────────────
-function HighlightedText({ text, keywords }: { text: string; keywords: string[] }) {
-  if (!text) return null
+function HighlightedText({ text, topWords, isFake }: { text: string; topWords: { word: string; score: number }[]; isFake: boolean }) {
+  if (!text) return null;
+  const keywords = topWords.map(w => w.word);
   const sorted = [...keywords].sort((a, b) => b.length - a.length)
   const regex = new RegExp(`(${sorted.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi')
   const parts = text.split(regex)
 
+  const highlightClass = isFake ? 'keyword-highlight' : 'keyword-highlight-success';
+
   return (
-    <p className="text-sm text-slate-700 leading-relaxed m-0">
+    <div className="text-sm text-slate-700 leading-relaxed m-0 whitespace-pre-wrap">
       {parts.map((part, i) => {
-        const isKeyword = keywords.some((k) => k.toLowerCase() === part.toLowerCase())
-        return isKeyword ? (
+        const matchedWord = topWords.find((w) => w.word.toLowerCase() === part.toLowerCase())
+
+        // Style đặc biệt cho prefix [TIÊU ĐỀ]
+        if (part === '[TIÊU ĐỀ]: ') {
+          return <strong key={i} className="text-slate-900">{part}</strong>
+        }
+
+        return matchedWord ? (
           <Tooltip
             key={i}
-            title={`Từ khóa đáng ngờ: "${part}"`}
+            title={`Điểm ảnh hưởng: ${(matchedWord.score * 100).toFixed(1)}%`}
             placement="top"
           >
-            <mark className="keyword-highlight not-italic">{part}</mark>
+            <mark className={`${highlightClass} not-italic`}>{part}</mark>
           </Tooltip>
         ) : (
           <span key={i}>{part}</span>
         )
       })}
-    </p>
+    </div>
   )
 }
 
@@ -79,18 +76,35 @@ function ResultCard({
 
 // ── Main component ───────────────────────────────────────────────
 export default function ResultsSection({ data }: { data: AnalyzeResponse }) {
-  const fakePercent = Math.round(data.fake_probability * 100)
-  const isFake = data.label === 'FAKE'
-  const isVietnamese = data.language === 'vi'
-  const modelName = isVietnamese ? 'PhoBERT' : 'BERT'
+  const fakePercent = Math.round(data.fake_probability * 100);
+  const isFake = data.label === 'FAKE';
+  const isVietnamese = data.language === 'vi';
+  const modelName = isVietnamese ? 'PhoBERT' : 'BERT';
 
   // Màu sắc theo nhãn
-  const accentColor = isFake ? '#ef4444' : '#10b981' // red-500 or emerald-500
-  const trailColor = isFake ? '#fee2e2' : '#d1fae5' // red-100 or emerald-100
-  const isAccent = isFake
+  const accentColor = isFake ? '#ef4444' : '#10b981'; // red-500 or emerald-500
+  const trailColor = isFake ? '#fee2e2' : '#d1fae5'; // red-100 or emerald-100
+  const isAccent = isFake;
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Alert if crawl failed */}
+      {(!data.crawled_text || data.crawled_text.length < 10) && (
+        <Alert
+          message="Không thể trích xuất nội dung bài báo"
+          description={
+            <span>
+              Trang web này có thể đã chặn quyền truy cập của hệ thống hoặc URL không hợp lệ.
+              Bạn nên <strong>sử dụng chức năng "Nhập văn bản"</strong> để dán nội dung trực tiếp để có kết quả chính xác nhất.
+            </span>
+          }
+          type="warning"
+          showIcon
+          closable
+          className="rounded-xl border-amber-200 shadow-sm"
+        />
+      )}
+
       {/* Card 1 — Verdict */}
       <ResultCard
         title={isFake ? "Xác suất Tin Giả" : "Khả năng Tin Thật"}
@@ -123,18 +137,9 @@ export default function ResultsSection({ data }: { data: AnalyzeResponse }) {
               </div>
               <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-1">
                 <InfoCircleOutlined />
-                <span>Ngưỡng quyết định: 0.50</span>
+                <span>Ngôn ngữ: {isVietnamese ? 'Tiếng Việt' : 'Tiếng Anh'}</span>
               </div>
             </div>
-
-            {/* Verdict badge */}
-            <Tag
-              icon={isFake ? <WarningOutlined /> : <InfoCircleOutlined />}
-              color={isFake ? "error" : "success"}
-              className="!self-start !px-3 !py-1 !text-sm !font-bold !rounded-full"
-            >
-              {isFake ? 'TIN GIẢ' : 'TIN THẬT'}
-            </Tag>
           </div>
         </div>
       </ResultCard>
@@ -148,92 +153,76 @@ export default function ResultsSection({ data }: { data: AnalyzeResponse }) {
                 <GlobalOutlined className="text-slate-400 text-sm" />
               </div>
               <div>
-                <p className="m-0 text-sm font-bold text-slate-800 font-mono">unknown-news.com</p>
-                <p className="m-0 text-xs text-slate-400">Không tìm thấy trong danh sách nguồn đáng tin</p>
+                <p className="m-0 text-sm font-bold text-slate-800 font-mono">
+                  {data.metadata_extracted?.domain || 'Nguồn không rõ'}
+                </p>
+                <p className="m-0 text-xs text-slate-400">
+                  {data.metadata_extracted?.domain ? 'Nguồn được trích xuất từ URL' : 'Văn bản nhập trực tiếp'}
+                </p>
               </div>
             </div>
           </div>
           <div className="flex flex-col gap-2 items-end">
-            <Tag color="warning" className="!px-3 !py-0.5 !font-semibold !text-xs !rounded-full">
-              Nguồn không xác định
+            <Tag color={isFake ? "error" : "success"} className="!px-3 !py-0.5 !font-semibold !text-xs !rounded-full">
+              {isFake ? 'Độ uy tín thấp' : 'Đáng tin cậy'}
             </Tag>
-            <Tag color="error" className="!px-3 !py-0.5 !font-semibold !text-xs !rounded-full">
-              Độ uy tín thấp
-            </Tag>
-          </div>
-        </div>
-
-        {/* Trust score bar */}
-        <div className="mt-4 pt-4 border-t border-slate-100">
-          <div className="flex justify-between text-xs text-slate-500 mb-1.5">
-            <span>Điểm uy tín nguồn tin</span>
-            <span className="font-bold text-red-500">12 / 100</span>
-          </div>
-          <Progress
-            percent={12}
-            strokeColor={{ '0%': '#ef4444', '100%': '#fca5a5' }}
-            trailColor="#fee2e2"
-            size={{ height: 8 }}
-            showInfo={false}
-          />
-          <div className="flex justify-between text-[10px] text-slate-300 mt-1">
-            <span>Không đáng tin</span>
-            <span>Đáng tin hoàn toàn</span>
           </div>
         </div>
       </ResultCard>
 
-      {/* Card 3 — LIME Keywords */}
-      <ResultCard title="Từ khóa đáng ngờ & Giải thích LIME" icon={<ExclamationCircleOutlined />}>
-        {/* Highlighted text */}
-        <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 mb-4">
-          <HighlightedText
-            text={data.crawled_text || data.crawled_title || 'Không có nội dung'}
-            keywords={SUSPICIOUS_KEYWORDS}
+      {/* Card 3 — Explainability (Gradient Saliency) */}
+      <ResultCard
+        title="Giải thích kết quả dự đoán"
+        icon={<ExclamationCircleOutlined />}
+      >
+        {data.explainability && data.explainability.top_words.length > 0 ? (
+          <>
+            {/* Highlighted text */}
+            <div className="bg-slate-50 rounded-xl p-4 border border-slate-100 mb-4">
+              <HighlightedText
+                text={
+                  (data.crawled_title ? `[TIÊU ĐỀ]: ${data.crawled_title}\n\n` : "") +
+                  (data.crawled_text || "Không có nội dung bài báo để phân tích.")
+                }
+                topWords={data.explainability.top_words}
+                isFake={isFake}
+              />
+            </div>
+
+            {/* Top words bar chart */}
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+              Top từ ảnh hưởng ({data.explainability.method})
+            </p>
+            <div className="flex flex-col gap-2">
+              {data.explainability.top_words.map(({ word, score }) => (
+                <div key={word} className="flex items-center gap-3">
+                  <span className="text-xs text-slate-600 w-36 shrink-0 font-medium truncate" title={word}>
+                    "{word}"
+                  </span>
+                  <Progress
+                    percent={Math.round(score * 100)}
+                    strokeColor={isFake ? '#ef4444' : '#10b981'}
+                    trailColor={isFake ? '#fee2e2' : '#d1fae5'}
+                    size="small"
+                    showInfo={false}
+                    className="flex-1"
+                  />
+                  <span className={`text-xs font-bold w-8 text-right shrink-0 ${isFake ? 'text-red-500' : 'text-emerald-600'
+                    }`}>
+                    {(score * 100).toFixed(0)}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <Alert
+            type="info"
+            showIcon
+            message="Dữ liệu explainability chưa sẵn sàng"
+            description="Model không có thể tạo dữ liệu giải thích cho bài viết này."
           />
-        </div>
-
-        {/* LIME Scores */}
-        <div className="mb-4">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-            Điểm ảnh hưởng LIME (tăng dần)
-          </p>
-          <div className="flex flex-col gap-2">
-            {LIME_SCORES.map(({ keyword, score }) => (
-              <div key={keyword} className="flex items-center gap-3">
-                <span className="text-xs text-slate-600 w-40 shrink-0 font-medium">"{keyword}"</span>
-                <Progress
-                  percent={Math.round(score * 100)}
-                  strokeColor="#ef4444"
-                  trailColor="#fee2e2"
-                  size="small"
-                  showInfo={false}
-                  className="flex-1"
-                />
-                <span className="text-xs font-bold text-red-500 w-8 text-right shrink-0">
-                  {(score * 100).toFixed(0)}%
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Keyword pills */}
-        <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-            Từ khóa nổi bật
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {SUSPICIOUS_KEYWORDS.map((kw) => (
-              <Tag
-                key={kw}
-                className="!px-3 !py-1 !rounded-full !text-xs !font-semibold !bg-red-50 !text-red-700 !border-red-200"
-              >
-                🚨 {kw}
-              </Tag>
-            ))}
-          </div>
-        </div>
+        )}
       </ResultCard>
     </div>
   )

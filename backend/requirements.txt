@@ -58,3 +58,5 @@ torch
 py-vncorenlp
 pyjnius
 langdetect
+lime
+stopwordsiso

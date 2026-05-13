@@ -14,11 +14,11 @@ export default function CircularGauge({ percent, isFake, size = 140 }: CircularG
   // Color and text based on server result
   const getColor = () => {
     if (isFake) {
-      if (percent >= 75) return { stroke: '#ef4444', text: '#ef4444', label: 'RẤT GIẢ' }
-      return { stroke: '#f97316', text: '#f97316', label: 'NGHI NGỜ' }
+      if (percent >= 75) return { stroke: '#ef4444', text: '#ef4444', label: 'TIN GIẢ' }
+      return { stroke: '#f97316', text: '#f97316', label: 'CÓ THỂ LÀ TIN GIẢ' }
     } else {
       if (percent >= 75) return { stroke: '#10b981', text: '#10b981', label: 'TIN THẬT' }
-      return { stroke: '#3b82f6', text: '#3b82f6', label: 'TƯƠNG ĐỐI THẬT' }
+      return { stroke: '#3b82f6', text: '#3b82f6', label: 'CÓ THỂ LÀ TIN THẬT' }
     }
   }
 

@@ -25,7 +25,7 @@ body {
   transform-origin: center;
 }
 
-/* ── Keyword highlight animation ── */
+/* ── Fake News Highlight (Red) ── */
 @keyframes highlightPulse {
   0%, 100% { background-color: #fee2e2; }
   50%       { background-color: #fca5a5; }
@@ -36,6 +36,21 @@ body {
   border-radius: 3px;
   padding: 1px 2px;
   color: #991b1b;
+  font-weight: 600;
+  cursor: default;
+}
+
+/* ── Real News Highlight (Green) ── */
+@keyframes highlightPulseSuccess {
+  0%, 100% { background-color: #d1fae5; }
+  50%       { background-color: #6ee7b7; }
+}
+
+.keyword-highlight-success {
+  animation: highlightPulseSuccess 2.4s ease-in-out infinite;
+  border-radius: 3px;
+  padding: 1px 2px;
+  color: #065f46;
   font-weight: 600;
   cursor: default;
 }

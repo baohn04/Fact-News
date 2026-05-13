@@ -29,6 +29,11 @@ except Exception as e:
     print(f"[PhoBERT] Lỗi tải model: {e}")
 
 
+def get_model_components() -> tuple:
+    """Trả về (model, tokenizer, device) để explainer sử dụng."""
+    return _model, _tokenizer, DEVICE
+
+
 def predict(vi_title: str, vi_text: str) -> dict:
     """
     Nhận title và text đã được tách từ tiếng Việt (bởi VnCoreNLP).
@@ -69,13 +74,14 @@ def predict(vi_title: str, vi_text: str) -> dict:
     with torch.no_grad():
         outputs = _model(input_ids=input_ids, attention_mask=attention_mask)
 
-    # Chuyển logits → xác suất bằng softmax
+    # Chuyển logits → xác suất bằng softmax (Áp dụng Temperature Scaling để làm mềm xác suất)
+    TEMPERATURE = 5.0
     logits = outputs.logits
-    probs = torch.softmax(logits, dim=-1)[0]
+    probs = torch.softmax(logits / TEMPERATURE, dim=-1)[0]
 
     # Debug: xem giá trị raw để kiểm tra
     print(f"[PhoBERT] raw logits : {logits[0].tolist()}")
-    print(f"[PhoBERT] probs      : {probs.tolist()}")
+    print(f"[PhoBERT] scaled probs: {probs.tolist()}")
 
     # ID2LABEL: 0 = FAKE, 1 = TRUE
     fake_prob = float(probs[0].item())

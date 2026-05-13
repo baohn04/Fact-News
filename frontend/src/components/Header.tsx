@@ -1,5 +1,4 @@
-import { SafetyCertificateOutlined, ApiOutlined } from '@ant-design/icons'
-import { Tag } from 'antd'
+import { SafetyCertificateOutlined } from '@ant-design/icons'
 
 export default function Header() {
   return (
@@ -17,20 +16,6 @@ export default function Header() {
             <p className="text-xs text-slate-500 m-0 font-medium tracking-wide">
               Fake News Detection
             </p>
-          </div>
-        </div>
-
-        {/* Status */}
-        <div className="hidden sm:flex items-center gap-3">
-          <Tag
-            icon={<ApiOutlined />}
-            color="success"
-            className="flex items-center gap-1 font-medium px-3 py-1 rounded-full"
-          >
-            Mô hình đang hoạt động
-          </Tag>
-          <div className="text-xs text-slate-400 font-mono bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-            v2.1.0
           </div>
         </div>
       </div>

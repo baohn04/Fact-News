@@ -7,6 +7,16 @@ export interface AnalyzePayload {
   url?: string;
 }
 
+export interface WordScore {
+  word: string;
+  score: number; // [0, 1]
+}
+
+export interface ExplainabilityData {
+  top_words: WordScore[];
+  method: string;
+}
+
 export interface AnalyzeResponse {
   language: string;
   fake_probability: number;
@@ -16,6 +26,7 @@ export interface AnalyzeResponse {
   model_scores: Record<string, any>;
   crawled_title: string;
   crawled_text: string;
+  explainability: ExplainabilityData | null;
 }
 
 export function useAnalyzeNews() {

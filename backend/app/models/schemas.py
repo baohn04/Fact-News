@@ -22,10 +22,14 @@ class AnalyzeRequest(BaseModel):
         return v
 
 
+class WordScore(BaseModel):
+    word: str
+    score: float  # Giá trị đã normalize về [0, 1]
+
+
 class ExplainabilityData(BaseModel):
-    feature_names: List[str]
-    feature_weights: List[float]
-    # Dữ liệu này sau này SHAP/LIME sẽ sinh ra để frontend vẽ biểu đồ
+    top_words: List[WordScore]       # Danh sách từ ảnh hưởng mạnh nhất
+    method: str = "gradient_saliency"  # Phương pháp giải thích
 
 
 class AnalyzeResponse(BaseModel):

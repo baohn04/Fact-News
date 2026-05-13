@@ -28,6 +28,11 @@ except Exception as e:
     print(f"[BERT] Lỗi tải model: {e}")
 
 
+def get_model_components() -> tuple:
+    """Trả về (model, tokenizer, device) để explainer sử dụng."""
+    return _model, _tokenizer, DEVICE
+
+
 def predict(transformer_title: str, transformer_text: str) -> dict:
     """
     Nhận title và text đã được tiền xử lý cho BERT (tiếng Anh).
@@ -74,13 +79,14 @@ def predict(transformer_title: str, transformer_text: str) -> dict:
             token_type_ids=token_type_ids,
         )
 
-    # Chuyển logits → xác suất bằng softmax
+    # Chuyển logits → xác suất bằng softmax (Áp dụng Temperature Scaling để làm mềm xác suất)
+    TEMPERATURE = 5.0
     logits = outputs.logits
-    probs = torch.softmax(logits, dim=-1)[0]
+    probs = torch.softmax(logits / TEMPERATURE, dim=-1)[0]
 
     # Debug: xem giá trị raw để kiểm tra
     print(f"[BERT] raw logits : {logits[0].tolist()}")
-    print(f"[BERT] probs      : {probs.tolist()}")
+    print(f"[BERT] scaled probs: {probs.tolist()}")
 
     # ID2LABEL: 0 = FAKE, 1 = REAL
     fake_prob = float(probs[0].item())
