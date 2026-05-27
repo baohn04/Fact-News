@@ -20,19 +20,29 @@ yarn-error.log*
 frontend/.env
 frontend/.env.local
 
-# Models (Large files)
-backend/models/huggingface-bert/
-backend/models/huggingface-phobert/
+# Models (file lớn, tải lại được)
+backend/models/
 *.bin
 *.pt
 *.pth
 *.h5
+*.safetensors
+*.pkl
+*.jar
+
+# Database lịch sử phân tích (dữ liệu runtime)
+backend/data/fake_news_detection_db.json
 
 # OS
 .DS_Store
 Thumbs.db
-.idea/
-.vscode/
 *.swp
 
-.agents
+# IDE / Editor
+.idea/
+.vscode/
+
+# Gemini Agent
+.agents/
+skills-lock.json
+pyrefly.toml

@@ -3,15 +3,14 @@ import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from app.core.config import settings
 
-# ─── Cấu hình ────────────────────────────────────────────────────────────────
+# Cấu hình
 MODEL_DIR = settings.PHOBERT_MODELS_DIR
-MAX_LENGTH = 256       # max_position_embeddings = 258, trừ 2 token đặc biệt [CLS][SEP]
+MAX_LENGTH = 256
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-# Ánh xạ nhãn từ config.json: 0 = FAKE, 1 = TRUE
-ID2LABEL = {0: "FAKE", 1: "TRUE"}
+ID2LABEL = {0: "FAKE", 1: "REAL"}
 
-# ─── Load model lúc khởi động server ─────────────────────────────────────────
+# Load model lúc khởi động server
 print(f"[PhoBERT] Đang tải model từ {MODEL_DIR} (device={DEVICE})...")
 try:
     with warnings.catch_warnings():
@@ -30,8 +29,7 @@ except Exception as e:
 
 
 def get_model_components() -> tuple:
-    """Trả về (model, tokenizer, device) để explainer sử dụng."""
-    return _model, _tokenizer, DEVICE
+    return _model, _tokenizer, DEVICE  # Trả về model, tokenizer để explainer
 
 
 def predict(vi_title: str, vi_text: str) -> dict:
@@ -46,9 +44,9 @@ def predict(vi_title: str, vi_text: str) -> dict:
     if _model is None or _tokenizer is None:
         raise RuntimeError("[PhoBERT] Model chưa được tải.")
 
-    # Nối title + text; nếu có cả hai thì PhoBERT nhận dạng như 2 segments
+    # Nối title + text bằng </s> separator nếu có title
     if vi_title.strip():
-        # Dùng cặp (title, text) — tokenizer sẽ tự chèn [SEP] phân tách
+        # Dùng cặp (title, text) — tokenizer sẽ tự chèn </s> phân tách
         encoding = _tokenizer(
             vi_title,
             vi_text,
@@ -74,14 +72,13 @@ def predict(vi_title: str, vi_text: str) -> dict:
     with torch.no_grad():
         outputs = _model(input_ids=input_ids, attention_mask=attention_mask)
 
-    # Chuyển logits → xác suất bằng softmax (Áp dụng Temperature Scaling để làm mềm xác suất)
-    TEMPERATURE = 5.0
+    # Chuyển logits → xác suất bằng softmax
     logits = outputs.logits
-    probs = torch.softmax(logits / TEMPERATURE, dim=-1)[0]
+    probs = torch.softmax(logits, dim=-1)[0]
 
     # Debug: xem giá trị raw để kiểm tra
     print(f"[PhoBERT] raw logits : {logits[0].tolist()}")
-    print(f"[PhoBERT] scaled probs: {probs.tolist()}")
+    print(f"[PhoBERT] probs      : {probs.tolist()}")
 
     # ID2LABEL: 0 = FAKE, 1 = TRUE
     fake_prob = float(probs[0].item())

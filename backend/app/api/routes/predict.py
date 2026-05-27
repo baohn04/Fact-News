@@ -1,3 +1,4 @@
+import time
 from fastapi import APIRouter, HTTPException
 
 from app.models.schemas import (
@@ -8,14 +9,75 @@ from app.models.schemas import (
 )
 from app.services.scraper import fetch_article_content
 from app.services.predictor import predict_fake_news
-from app.services import bert_model, phobert_model
-from app.services.explainer import get_lime_explanation
+from app.services.transformer_explainer import get_transformer_lime_explanation
+from app.services.source_evaluator import evaluate_source
+from app.api.routes.history import read_db
 
 router = APIRouter(prefix="/api/v1", tags=["Phân tích tin tức"])
 
 
+def _truncate_by_words(text: str, max_chars: int) -> str:
+    """Cắt text theo ranh giới từ, tránh cắt giữa từ gây nhiễu LIME."""
+    if len(text) <= max_chars:
+        return text
+    truncated = text[:max_chars]
+    last_space = truncated.rfind(" ")
+    return truncated[:last_space] if last_space > 0 else truncated
+
+
+def _find_cached_by_url(url: str) -> dict | None:
+    """Tìm bản ghi đã phân tích trùng URL trong lịch sử DB."""
+    records = read_db()
+    url_norm = url.strip().rstrip("/")
+    for record in records:
+        stored_url = (record.get("source_url") or "").strip().rstrip("/")
+        if stored_url and stored_url == url_norm:
+            return record
+    return None
+
+
+def _find_cached_by_content(title: str, text: str) -> dict | None:
+    """Tìm bản ghi đã phân tích trùng cả title và text trong lịch sử DB."""
+    records = read_db()
+    title_norm = title.strip()
+    text_norm = text.strip()
+    for record in records:
+        if (
+            record.get("crawled_title", "").strip() == title_norm
+            and record.get("crawled_text", "").strip() == text_norm
+        ):
+            return record
+    return None
+
+
+def _build_cached_response(cached: dict, start_time: float) -> AnalyzeResponse:
+    """Tạo AnalyzeResponse từ bản ghi cache trong DB."""
+    explainability = None
+    if cached.get("explainability"):
+        explainability = ExplainabilityData(
+            top_words=[WordScore(**w) for w in cached["explainability"]["top_words"]],
+            method=cached["explainability"]["method"],
+        )
+    elapsed_time = round(time.time() - start_time, 2)
+    return AnalyzeResponse(
+        language=cached.get("language"),
+        fake_probability=cached["fake_probability"],
+        real_probability=cached["real_probability"],
+        label=cached["label"],
+        credibility_score=cached.get("credibility_score"),
+        metadata_extracted=cached.get("metadata_extracted"),
+        model_scores=cached.get("model_scores"),
+        crawled_title=cached.get("crawled_title", ""),
+        crawled_text=cached.get("crawled_text", ""),
+        source_url=cached.get("source_url", ""),
+        explainability=explainability,
+        elapsed_time=elapsed_time,
+    )
+
+
 @router.post("/predict", response_model=AnalyzeResponse)
-async def predict_news(request: AnalyzeRequest):
+def predict_news(request: AnalyzeRequest):
+    start_time = time.time()
     """
     Endpoint phân tích bài viết tin tức.
     Nhận URL hoặc nội dung thô, trả về xác suất tin giả/thật
@@ -32,9 +94,18 @@ async def predict_news(request: AnalyzeRequest):
     url_str = ""
 
     if request.url:
+        url_str = str(request.url)
+
+        # Cache theo URL: kiểm tra trước khi crawl để tiết kiệm thời gian
+        cached = _find_cached_by_url(url_str)
+        if cached:
+            print(
+                f"[Cache URL] Tìm thấy bản ghi trùng URL (id={cached.get('id')}), bỏ qua crawl + inference."
+            )
+            return _build_cached_response(cached, start_time)
+
         # Crawl từ URL
         try:
-            url_str = str(request.url)
             title_raw, text_raw = fetch_article_content(url_str)
             if not text_raw.strip():
                 raise HTTPException(
@@ -50,6 +121,21 @@ async def predict_news(request: AnalyzeRequest):
         title_raw = request.title or ""
         text_raw = request.content or ""
 
+    # Giới hạn nội dung tối đa 200 từ cho model prediction và LIME
+    full_text = text_raw
+    if text_raw:
+        words = text_raw.split()
+        if len(words) > 500:
+            text_raw = " ".join(words[:500])
+
+    # Cache theo nội dung: kiểm tra title + text trùng khớp
+    cached = _find_cached_by_content(title_raw, text_raw)
+    if cached:
+        print(
+            f"[Cache Content] Tìm thấy bản ghi trùng nội dung (id={cached.get('id')}), bỏ qua inference."
+        )
+        return _build_cached_response(cached, start_time)
+
     # Gọi các mô hình để dự đoán
     try:
         prediction = predict_fake_news(text=text_raw, title=title_raw, url=url_str)
@@ -60,64 +146,61 @@ async def predict_news(request: AnalyzeRequest):
             status_code=500, detail=f"Lỗi dự đoán: {str(e)}\n\n{traceback.format_exc()}"
         )
 
-    # TODO: Đánh giá độ tin cậy nguồn tin
+    # Đánh giá nguồn tin từ text GỐC (chưa cắt) để không mất phần "Theo: ..." ở cuối bài
+    source_info = evaluate_source(url_str, full_text)
+    credibility_score = source_info["score"]
 
-    # Chạy LIME trong background thread để không chặn event loop
-    # Dùng text_raw (văn bản gốc) thay vì processed_text để:
-    #   1. Từ LIME trả về match trực tiếp với crawled_text (không cần convert underscore)
-    #   2. Kết quả highlight dễ đọc, tự nhiên hơn
-    LIME_TIMEOUT_SECONDS = 60
-    LIME_MAX_CHARS = 1500    # Ký tự đầu của văn bản gốc gửi vào LIME
-    LIME_NUM_SAMPLES = 300   # Nhiều hơn = hồi quy tuyến tính chính xác hơn
+    # Đưa thêm thông tin chi tiết nguồn tin vào metadata để frontend hiển thị
+    meta_extracted = prediction.get("metadata_extracted", {})
+    if meta_extracted is None:
+        meta_extracted = {}
+    meta_extracted.update(
+        {
+            "domain": source_info["domain"],
+            "source_name": source_info["name"],
+            "source_type": source_info["type"],
+            "source_description": source_info["description"],
+        }
+    )
+
+    # Chạy Transformer-LIME để lấy dữ liệu explainability (BERT/PhoBERT)
+    LIME_MAX_CHARS = 1200
+    LIME_NUM_SAMPLES = 300
 
     explainability = None
     try:
-        import asyncio
-
         language = prediction["language"]
 
-        if language == "vi":
-            # Tiếng Việt: dùng processed_text (VnCoreNLP word-segmented)
-            # để LIME tách đúng từ ghép ("lão_hóa" thay vì "lão" + "hóa")
-            lime_title = prediction.get("processed_title", title_raw)[:LIME_MAX_CHARS]
-            lime_text = prediction.get("processed_text", text_raw)[:LIME_MAX_CHARS]
-            model, tokenizer, device = phobert_model.get_model_components()
-        else:
-            # Tiếng Anh: dùng text_raw, mỗi từ đã là đơn vị riêng
-            lime_title = title_raw[:LIME_MAX_CHARS]
-            lime_text = text_raw[:LIME_MAX_CHARS]
-            model, tokenizer, device = bert_model.get_model_components()
+        # Cả tiếng Việt lẫn tiếng Anh đều dùng processed text (đã tiền xử lý)
+        # để nhất quán với text mà model nhận khi dự đoán chính.
+        lime_title = _truncate_by_words(
+            prediction.get("processed_title", title_raw), LIME_MAX_CHARS
+        )
+        lime_text = _truncate_by_words(
+            prediction.get("processed_text", text_raw), LIME_MAX_CHARS
+        )
 
-        if model is not None and tokenizer is not None:
-            print(
-                f"[LIME] Bắt đầu (num_samples={LIME_NUM_SAMPLES}, text_len={len(lime_text)})..."
-            )
+        raw_words = get_transformer_lime_explanation(
+            title=lime_title,
+            text=lime_text,
+            language=language,
+            top_k=15,
+            num_samples=LIME_NUM_SAMPLES,
+            target_class=0,
+        )
 
-            raw_words = await asyncio.wait_for(
-                asyncio.to_thread(
-                    get_lime_explanation,
-                    lime_title,
-                    lime_text,
-                    model,
-                    tokenizer,
-                    0,    # target_class: FAKE
-                    256,  # max_length nhất quán với lúc train
-                    device,
-                    15,   # top_k
-                    LIME_NUM_SAMPLES,
-                ),
-                timeout=LIME_TIMEOUT_SECONDS,
-            )
+        if raw_words:
+            lime_method = "lime_phobert" if language == "vi" else "lime_bert"
             explainability = ExplainabilityData(
                 top_words=[WordScore(**w) for w in raw_words],
-                method="lime_text",
+                method=lime_method,
             )
-    except TimeoutError:
-        print(f"[LIME] Timeout sau {LIME_TIMEOUT_SECONDS}s — bỏ qua explainability.")
     except Exception as ex:
         import traceback
 
-        print(f"[LIME] Lỗi (bỏ qua): {ex}\n{traceback.format_exc()}")
+        print(f"[Transformer-LIME] Lỗi: {ex}\n{traceback.format_exc()}")
+
+    elapsed_time = round(time.time() - start_time, 2)
 
     # Tạo object response
     response = AnalyzeResponse(
@@ -125,16 +208,19 @@ async def predict_news(request: AnalyzeRequest):
         fake_probability=prediction["fake_probability"],
         real_probability=prediction["real_probability"],
         label="FAKE" if prediction["fake_probability"] >= 0.5 else "REAL",
-        metadata_extracted=prediction["metadata_extracted"],
+        credibility_score=credibility_score,
+        metadata_extracted=meta_extracted,
         model_scores=prediction["model_scores"],
         crawled_title=title_raw,
         crawled_text=text_raw,
+        source_url=url_str or None,
         explainability=explainability,
+        elapsed_time=elapsed_time,
     )
 
     # In kết quả ra terminal
     print("\n" + "=" * 50)
-    print("KẾT QUẢ TRẢ VỀ (JSON):")
+    print("KẾT QUẢ TRẢ VỀ:")
     import json
 
     print(json.dumps(response.model_dump(), indent=2, ensure_ascii=False))

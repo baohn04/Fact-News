@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.api.routes.predict import router as predict_router
+from app.api.routes.history import router as history_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -21,3 +22,4 @@ app.add_middleware(
 
 # Đăng ký router
 app.include_router(predict_router)
+app.include_router(history_router)

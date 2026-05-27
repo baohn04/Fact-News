@@ -9,7 +9,7 @@ export interface AnalyzePayload {
 
 export interface WordScore {
   word: string;
-  score: number; // [0, 1]
+  score: number;
 }
 
 export interface ExplainabilityData {
@@ -22,6 +22,7 @@ export interface AnalyzeResponse {
   fake_probability: number;
   real_probability: number;
   label: 'FAKE' | 'REAL';
+  credibility_score: number | null;
   metadata_extracted: Record<string, any>;
   model_scores: Record<string, any>;
   crawled_title: string;
@@ -54,6 +55,21 @@ export function useAnalyzeNews() {
 
       const result: AnalyzeResponse = await response.json();
       setData(result);
+
+      // Lưu kết quả vào database ảo qua API backend
+      try {
+        const baseUrl = import.meta.env.VITE_API_URL;
+        await fetch(`${baseUrl}/history`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(result),
+        });
+      } catch (err) {
+        console.error('Lỗi khi lưu kết quả vào lịch sử:', err);
+      }
+
       return result;
     } catch (err: any) {
       setError(err.message);

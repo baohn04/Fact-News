@@ -28,23 +28,21 @@ class WordScore(BaseModel):
 
 
 class ExplainabilityData(BaseModel):
-    top_words: List[WordScore]       # Danh sách từ ảnh hưởng mạnh nhất
+    top_words: List[WordScore]  # Danh sách từ ảnh hưởng mạnh nhất
     method: str = "gradient_saliency"  # Phương pháp giải thích
 
 
 class AnalyzeResponse(BaseModel):
-    language: Optional[str] = None   # "vi" (Tiếng Việt) hoặc "en" (Tiếng Anh)
-    fake_probability: float           # Xác suất tin giả
-    real_probability: float           # Xác suất tin thật
-    label: str                        # "FAKE" hoặc "REAL"
-    credibility_score: Optional[float] = None  # Độ tin cậy nguồn tin (TODO)
+    language: Optional[str] = None  # "vi" (Tiếng Việt) hoặc "en" (Tiếng Anh)
+    fake_probability: float  # Xác suất tin giả
+    real_probability: float  # Xác suất tin thật
+    label: str  # "FAKE" hoặc "REAL"
+    credibility_score: Optional[float] = None  # Độ tin cậy nguồn tin
     suspicious_keywords: Optional[List[str]] = None  # Các từ khóa đáng ngờ
-    explainability: Optional[ExplainabilityData] = (
-        None  # Dữ liệu giải thích lý do (TODO)
-    )
-    metadata_extracted: Optional[Any] = (
-        None  # Metadata rút trích (source, author, date)
-    )
-    model_scores: Optional[Any] = None  # Xác suất từng mô hình (SVM, NB, RF...)
+    explainability: Optional[ExplainabilityData] = None  # Dữ liệu giải thích lý do
+    metadata_extracted: Optional[Any] = None  # Metadata (source, author, date)
+    model_scores: Optional[Any] = None  # Xác suất từng mô hình
     crawled_title: Optional[str] = None
     crawled_text: Optional[str] = None
+    source_url: Optional[str] = None  # URL gốc (dùng cho cache lookup)
+    elapsed_time: Optional[float] = None

@@ -1,0 +1,290 @@
+[
+  {
+    "domain": "vnexpress.net",
+    "name": "Báo VnExpress",
+    "aliases": ["vnexpress"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Cơ quan báo chí tiếng Việt chính thống uy tín hàng đầu tại Việt Nam."
+  },
+  {
+    "domain": "e.vnexpress.net",
+    "name": "VnExpress International",
+    "aliases": ["vnexpress international"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Phiên bản tiếng Anh chính thức của báo điện tử VnExpress."
+  },
+  {
+    "domain": "tuoitre.vn",
+    "name": "Báo Tuổi Trẻ",
+    "aliases": ["tuổi trẻ", "tuoi tre", "tuổi trẻ online"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Cơ quan báo chí tiếng Việt chính thống uy tín hàng đầu tại Việt Nam."
+  },
+  {
+    "domain": "tuoitrenews.vn",
+    "name": "Tuoi Tre News",
+    "aliases": ["tuoi tre news"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Phiên bản tin tức tiếng Anh chính thức của báo Tuổi Trẻ."
+  },
+  {
+    "domain": "thanhnien.vn",
+    "name": "Báo Thanh Niên",
+    "aliases": ["thanh niên", "thanh nien"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Cơ quan báo chí chính thống uy tín cao tại Việt Nam."
+  },
+  {
+    "domain": "vietnamnews.vn",
+    "name": "Viet Nam News",
+    "aliases": ["viet nam news", "vietnam news"],
+    "score": 0.98,
+    "type": "official",
+    "description": "Nhật báo tiếng Anh quốc gia lớn nhất Việt Nam thuộc Thông tấn xã Việt Nam."
+  },
+  {
+    "domain": "vietnamplus.vn",
+    "name": "VietnamPlus",
+    "aliases": ["vietnamplus", "vietnam plus"],
+    "score": 0.98,
+    "type": "official",
+    "description": "Báo điện tử đối ngoại quốc gia đa ngôn ngữ trực thuộc Thông tấn xã Việt Nam."
+  },
+  {
+    "domain": "vtv.vn",
+    "name": "Đài Truyền hình Việt Nam (VTV)",
+    "aliases": ["vtv"],
+    "score": 1.0,
+    "type": "official",
+    "description": "Đài truyền hình quốc gia tối cao Việt Nam, độ tin cậy tuyệt đối."
+  },
+  {
+    "domain": "nhandan.vn",
+    "name": "Báo Nhân Dân",
+    "aliases": ["nhân dân", "nhan dan"],
+    "score": 1.0,
+    "type": "official",
+    "description": "Cơ quan ngôn luận trung ương của Đảng Cộng sản Việt Nam, tin cậy tuyệt đối."
+  },
+  {
+    "domain": "en.nhandan.vn",
+    "name": "Nhan Dan Online English",
+    "aliases": ["nhan dan english"],
+    "score": 1.0,
+    "type": "official",
+    "description": "Phiên bản báo điện tử tiếng Anh chính thức của báo Nhân Dân."
+  },
+  {
+    "domain": "chinhphu.vn",
+    "name": "Cổng Thông tin Điện tử Chính phủ",
+    "aliases": ["chính phủ", "chinh phu"],
+    "score": 1.0,
+    "type": "official",
+    "description": "Cổng thông tin phát ngôn chính phủ quốc gia Việt Nam, tin cậy tuyệt đối."
+  },
+  {
+    "domain": "vovworld.vn",
+    "name": "VOV World (VOV5)",
+    "aliases": ["vov", "vov world"],
+    "score": 0.98,
+    "type": "official",
+    "description": "Kênh phát thanh đối ngoại quốc gia trực thuộc Đài Tiếng nói Việt Nam."
+  },
+  {
+    "domain": "english.vov.vn",
+    "name": "VOV News English",
+    "aliases": ["vov english"],
+    "score": 0.98,
+    "type": "official",
+    "description": "Phiên bản tin tức điện tử tiếng Anh của Đài Tiếng nói Việt Nam."
+  },
+  {
+    "domain": "hanoitimes.vn",
+    "name": "The Hanoi Times",
+    "aliases": ["hanoi times"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Cổng thông tin đối ngoại tiếng Anh chính thức của Ủy ban Nhân dân TP. Hà Nội."
+  },
+  {
+    "domain": "saigoneer.com",
+    "name": "Saigoneer",
+    "aliases": ["saigoneer"],
+    "score": 0.85,
+    "type": "official",
+    "description": "Trang tin tức văn hóa, lịch sử và phong cách sống tiếng Anh uy tín tại Việt Nam."
+  },
+  {
+    "domain": "vietnamnet.vn",
+    "name": "Báo VietNamNet",
+    "aliases": ["vietnamnet"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Cơ quan báo chí chính thống uy tín tại Việt Nam."
+  },
+  {
+    "domain": "dantri.com.vn",
+    "name": "Báo Dân Trí",
+    "aliases": ["dân trí", "dan tri"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Cơ quan báo chí chính thống uy tín tại Việt Nam."
+  },
+  {
+    "domain": "laodong.vn",
+    "name": "Báo Lao Động",
+    "aliases": ["lao động", "lao dong"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Cơ quan báo chí chính thống uy tín tại Việt Nam."
+  },
+  {
+    "domain": "cnn.com",
+    "name": "CNN News",
+    "aliases": ["cnn"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Kênh truyền hình thông tấn tiếng Anh uy tín quy mô toàn cầu của Hoa Kỳ."
+  },
+  {
+    "domain": "reuters.com",
+    "name": "Reuters",
+    "aliases": ["reuters"],
+    "score": 0.98,
+    "type": "official",
+    "description": "Hãng thông tấn thông tin quốc tế lớn và uy tín hàng đầu thế giới."
+  },
+  {
+    "domain": "apnews.com",
+    "name": "Associated Press (AP)",
+    "aliases": ["ap", "associated press"],
+    "score": 0.98,
+    "type": "official",
+    "description": "Hãng thông tấn xã quốc tế uy tín hàng đầu thế giới."
+  },
+  {
+    "domain": "bbc.com",
+    "name": "BBC News",
+    "aliases": ["bbc"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Hãng phát thanh truyền hình công cộng uy tín lâu đời tại Anh Quốc."
+  },
+  {
+    "domain": "nytimes.com",
+    "name": "The New York Times",
+    "aliases": ["new york times", "nytimes"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Tờ nhật báo tin tức uy tín lâu đời và có tầm ảnh hưởng lớn tại Hoa Kỳ."
+  },
+  {
+    "domain": "washingtonpost.com",
+    "name": "The Washington Post",
+    "aliases": ["washington post"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Tờ báo tin tức chính trị xã hội uy tín lâu đời tại Hoa Kỳ."
+  },
+  {
+    "domain": "bloomberg.com",
+    "name": "Bloomberg News",
+    "aliases": ["bloomberg"],
+    "score": 0.96,
+    "type": "official",
+    "description": "Hãng thông tấn thông tin tài chính và kinh doanh quốc tế uy tín hàng đầu thế giới."
+  },
+  {
+    "domain": "theguardian.com",
+    "name": "The Guardian",
+    "aliases": ["the guardian", "guardian"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Tờ báo tin tức và bình luận xã hội uy tín cao tại Anh Quốc."
+  },
+  {
+    "domain": "wsj.com",
+    "name": "The Wall Street Journal",
+    "aliases": ["wall street journal", "wsj"],
+    "score": 0.96,
+    "type": "official",
+    "description": "Nhật báo tài chính kinh tế uy tín hàng đầu của Hoa Kỳ và thế giới."
+  },
+  {
+    "domain": "economist.com",
+    "name": "The Economist",
+    "aliases": ["economist", "the economist"],
+    "score": 0.96,
+    "type": "official",
+    "description": "Tạp chí bình luận kinh tế chính trị tuần san uy tín hàng đầu thế giới."
+  },
+  {
+    "domain": "forbes.com",
+    "name": "Forbes",
+    "aliases": ["forbes"],
+    "score": 0.94,
+    "type": "official",
+    "description": "Tạp chí thông tin kinh tế, kinh doanh và xếp hạng uy tín thế giới."
+  },
+  {
+    "domain": "cnbc.com",
+    "name": "CNBC",
+    "aliases": ["cnbc"],
+    "score": 0.95,
+    "type": "official",
+    "description": "Kênh truyền hình tin tức tài chính và thị trường uy tín của Hoa Kỳ."
+  },
+  {
+    "domain": "facebook.com",
+    "name": "Mạng xã hội Facebook",
+    "aliases": ["facebook"],
+    "score": 0.4,
+    "type": "social_media",
+    "description": "Nền tảng chia sẻ tự do, rủi ro tin đồn và thông tin sai lệch cao."
+  },
+  {
+    "domain": "youtube.com",
+    "name": "Nền tảng YouTube",
+    "aliases": ["youtube"],
+    "score": 0.4,
+    "type": "social_media",
+    "description": "Nền tảng chia sẻ video tự do, thông tin cần được đối chiếu kiểm chứng kỹ."
+  },
+  {
+    "domain": "tiktok.com",
+    "name": "Nền tảng TikTok",
+    "aliases": ["tiktok"],
+    "score": 0.35,
+    "type": "social_media",
+    "description": "Nền tảng chia sẻ video ngắn tự do, có rủi ro tin đồn thất thiệt rất cao."
+  },
+  {
+    "domain": "blogspot.com",
+    "name": "Blogspot (Blogger)",
+    "aliases": ["blogspot", "blogger"],
+    "score": 0.3,
+    "type": "blog",
+    "description": "Nền tảng blog cá nhân tự phát, không có kiểm duyệt thông tin chính thống."
+  },
+  {
+    "domain": "wordpress.com",
+    "name": "WordPress Blog",
+    "aliases": ["wordpress"],
+    "score": 0.3,
+    "type": "blog",
+    "description": "Nền tảng blog cá nhân tự phát, không có kiểm duyệt thông tin chính thống."
+  },
+  {
+    "domain": "kenh14.vn",
+    "name": "kenh14.vn",
+    "aliases": [],
+    "score": 0.5,
+    "type": "unknown",
+    "description": "Trang web tự phát hoặc chưa được xác minh uy tín."
+  }
+]

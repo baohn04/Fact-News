@@ -14,7 +14,6 @@ class Settings(BaseSettings):
     )
 
     BERT_MODELS_DIR: str = os.path.join(BASE_DIR, "models", "huggingface-bert")
-
     PHOBERT_MODELS_DIR: str = os.path.join(BASE_DIR, "models", "huggingface-phobert")
 
     # CORS

@@ -30,7 +30,7 @@ def predict_fake_news(text: str, title: str = "", url: str = "") -> dict:
     language = detect_language(sample)
 
     if language == "vi":
-        # ── Luồng Tiếng Việt ─────────────────────────────────────────────
+        # Luồng Tiếng Việt
         result = phobert_model.predict(
             vi_title=processed["vi_title"],
             vi_text=processed["vi_text"],
@@ -46,7 +46,7 @@ def predict_fake_news(text: str, title: str = "", url: str = "") -> dict:
             "processed_text": processed["vi_text"],
         }
 
-    # ── Luồng Tiếng Anh ──────────────────────────────────────────────────
+    # Luồng Tiếng Anh
     result = bert_model.predict(
         transformer_title=processed["transformer_title"],
         transformer_text=processed["transformer_text"],

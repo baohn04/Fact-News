@@ -41,7 +41,7 @@ export default function InputSection({ onAnalyze, loading }: InputSectionProps) 
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden h-full flex flex-col">
       {/* Card Header */}
       <div className="px-6 pt-6 pb-4 border-b border-slate-100">
         <h2 className="text-base font-semibold text-slate-800 m-0">
@@ -53,7 +53,7 @@ export default function InputSection({ onAnalyze, loading }: InputSectionProps) 
       </div>
 
       {/* Tabs */}
-      <div className="px-6 pt-4">
+      <div className="px-6 pt-4 flex-1 flex flex-col">
         <div className="flex gap-1 border-b border-slate-200 mb-5">
           <button
             id="tab-text"
@@ -112,22 +112,27 @@ export default function InputSection({ onAnalyze, loading }: InputSectionProps) 
             </div>
           </div>
         ) : (
-          <div className="py-4">
-            <Input
-              id="input-url"
-              value={urlValue}
-              onChange={(e) => setUrlValue(e.target.value)}
-              prefix={<LinkOutlined className="text-slate-400" />}
-              placeholder="https://example.com/bai-bao"
-              size="large"
-              className="!rounded-xl !border-slate-200 hover:!border-blue-400"
-            />
+          <div className="flex-1 flex flex-col justify-center">
+            <div>
+              <label htmlFor="input-url" className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5 ml-1">
+                Đường dẫn bài báo
+              </label>
+              <Input
+                id="input-url"
+                value={urlValue}
+                onChange={(e) => setUrlValue(e.target.value)}
+                prefix={<LinkOutlined className="text-slate-400" />}
+                placeholder="https://example.com/bai-bao"
+                size="large"
+                className="!rounded-xl !border-slate-200 hover:!border-blue-400"
+              />
+            </div>
           </div>
         )}
       </div>
 
       {/* Action */}
-      <div className="px-6 pb-6 pt-4 flex items-center justify-center">
+      <div className="px-6 pb-6 pt-4 flex items-center justify-center mt-auto">
         <Button
           id="btn-analyze"
           type="primary"

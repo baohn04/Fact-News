@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import MainLayout from '../layouts/MainLayout'
 import PredictNews from '../pages/PredictNews'
+import ReportNews from '../pages/ReportNews'
+import Home from '../pages/Home'
 
 export const router = createBrowserRouter([
   {
@@ -9,15 +11,19 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="/predict" replace />,
+        element: <Home />,
       },
       {
-        path: 'predict',
+        path: 'phan_tich',
         element: <PredictNews />,
       },
       {
+        path: 'bao_cao',
+        element: <ReportNews />,
+      },
+      {
         path: '*',
-        element: <Navigate to="/predict" replace />,
+        element: <Navigate to="/phan_tich" replace />,
       }
     ],
   },

@@ -11,18 +11,9 @@ export default function CircularGauge({ percent, isFake, size = 140 }: CircularG
   const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference - (percent / 100) * circumference
 
-  // Color and text based on server result
-  const getColor = () => {
-    if (isFake) {
-      if (percent >= 75) return { stroke: '#ef4444', text: '#ef4444', label: 'TIN GIẢ' }
-      return { stroke: '#f97316', text: '#f97316', label: 'CÓ THỂ LÀ TIN GIẢ' }
-    } else {
-      if (percent >= 75) return { stroke: '#10b981', text: '#10b981', label: 'TIN THẬT' }
-      return { stroke: '#3b82f6', text: '#3b82f6', label: 'CÓ THỂ LÀ TIN THẬT' }
-    }
-  }
-
-  const color = getColor()
+  const color = isFake
+    ? { stroke: '#ef4444', text: '#ef4444', label: 'TIN GIẢ' }
+    : { stroke: '#10b981', text: '#10b981', label: 'TIN THẬT' }
 
   return (
     <div className="flex flex-col items-center gap-3">

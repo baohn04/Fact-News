@@ -55,7 +55,7 @@ class NLPPreprocessor:
         if not text or text.strip() == "":
             return ""
         text = text
-        dateline_pattern = r"^([A-Z\s,]+(?: \([^)]+\))?\s*-\s*)"
+        dateline_pattern = r"^(?:[A-Z][A-Za-z/\s,.-]+(?:,\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2})?\s*\([^)]+\)\s*-\s*|\([^)]+\)\s*-\s*)"
         text = re.sub(dateline_pattern, "", text)
         text = re.sub(
             r"(Image by \w+.*|Featured image via \w+.*|Getty Images)",
@@ -100,10 +100,10 @@ class NLPPreprocessor:
 
         return {
             "metadata": metadata,
-            # Tiếng Anh — BERT (clean_for_bert tự xử lý dateline + các quy tắc EN)
+            # Tiếng Anh — BERT
             "transformer_text": self.clean_for_bert(raw_text),
             "transformer_title": self.clean_for_bert(raw_title),
-            # Tiếng Việt — PhoBERT (dùng raw_text gốc, không qua bộ lọc tiếng Anh)
+            # Tiếng Việt — PhoBERT
             "vi_text": self.clean_for_phobert(raw_text),
             "vi_title": self.clean_for_phobert(raw_title),
         }

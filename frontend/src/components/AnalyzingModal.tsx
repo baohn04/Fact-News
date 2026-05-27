@@ -18,7 +18,7 @@ export default function AnalyzingModal({ open }: AnalyzingModalProps) {
       setInternalOpen(true)
       setDisplayPercent(0)
 
-      const totalDuration = 15000;
+      const totalDuration = 30000;
       const intervalTime = 100;
       const steps = totalDuration / intervalTime;
       const incrementPerStep = 90 / steps;
@@ -118,7 +118,7 @@ export default function AnalyzingModal({ open }: AnalyzingModalProps) {
 
           {/* Footer note */}
           <p className="text-[11px] text-slate-400 m-0 text-center">
-            Thời gian xử lý: <strong>~8 giây</strong>
+            Thời gian xử lý: <strong>~15 - 30 giây</strong>
           </p>
         </div>
       </div>
