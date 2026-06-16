@@ -96,7 +96,7 @@ def predict_news(request: AnalyzeRequest):
     if request.url:
         url_str = str(request.url)
 
-        # Cache theo URL: kiểm tra trước khi crawl để tiết kiệm thời gian
+        # Cache theo URL: kiểm tra trước khi crawl
         cached = _find_cached_by_url(url_str)
         if cached:
             print(
@@ -121,7 +121,7 @@ def predict_news(request: AnalyzeRequest):
         title_raw = request.title or ""
         text_raw = request.content or ""
 
-    # Giới hạn nội dung tối đa 200 từ cho model prediction và LIME
+    # Giới hạn nội dung cho model prediction và LIME
     full_text = text_raw
     if text_raw:
         words = text_raw.split()
@@ -146,7 +146,6 @@ def predict_news(request: AnalyzeRequest):
             status_code=500, detail=f"Lỗi dự đoán: {str(e)}\n\n{traceback.format_exc()}"
         )
 
-    # Đánh giá nguồn tin từ text GỐC (chưa cắt) để không mất phần "Theo: ..." ở cuối bài
     source_info = evaluate_source(url_str, full_text)
     credibility_score = source_info["score"]
 
@@ -184,7 +183,7 @@ def predict_news(request: AnalyzeRequest):
             title=lime_title,
             text=lime_text,
             language=language,
-            top_k=15,
+            top_k=30,
             num_samples=LIME_NUM_SAMPLES,
             target_class=0,
         )
